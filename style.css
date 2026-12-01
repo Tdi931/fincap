@@ -180,3 +180,20 @@ body.shared nav.tabs{display:none}body.shared{padding-bottom:40px}
 .xrow span:first-child{display:grid;gap:2px}.xrow small{color:var(--mute);font-size:13px}.xrow .num{font-weight:700}
 .settle{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.settle p{margin:0;font-size:17px}
 .linkb{min-height:auto;min-width:0;padding:0;border:0;background:none;color:var(--acc);text-decoration:underline;font-size:13px}
+
+.ic{width:32px;height:32px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--ic);background:color-mix(in srgb,var(--ic) 14%,transparent)}
+.ic svg{width:18px;height:18px}
+.ht{display:flex;align-items:center;gap:10px}h2.ht .ic{width:40px;height:40px;border-radius:12px}h2.ht .ic svg{width:22px;height:22px}
+.cl{display:flex;align-items:center;gap:8px}.cl .ic{width:26px;height:26px;border-radius:8px}.cl .ic svg{width:15px;height:15px}
+.sec>summary .ic{margin-right:-2px}
+/* barre du bas flottante, arrondie */
+@media(max-width:700px){
+ body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+ nav.tabs{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:28px;padding:10px 6px 10px;min-height:76px;box-shadow:0 8px 28px rgb(0 0 0/.18);background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);align-items:center}
+ nav.tabs a{min-height:54px;justify-content:center}
+ nav.tabs a.main svg{margin-top:-34px}
+ .fab{bottom:calc(104px + env(safe-area-inset-bottom))}
+ .fabhint{bottom:calc(176px + env(safe-area-inset-bottom))}
+ body.shared .fab{bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+header{padding-top:env(safe-area-inset-top)}

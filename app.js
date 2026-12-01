@@ -100,9 +100,30 @@ const invVal=()=>S.invest.reduce((s,x)=>s+num(x.val),0);
 const invTot=()=>S.invest.reduce((s,x)=>s+invPaid(x),0);
 const assetVal=()=>ownVal()+invVal();
 
+const ICON={wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.3"/>',
+target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',trend:'<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/>',
+bank:'<path d="M3 10l9-6 9 6"/><path d="M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',bars:'<path d="M3 20h18"/><path d="M6 20v-7M11 20V5M16 20v-10"/>',
+home:'<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/>',cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/>',
+alert:'<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+coins:'<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M15 11.5c3.4.2 6 1.4 6 2.9v3c0 1.7-2.7 3-6 3-2 0-3.8-.5-4.9-1.3"/>',
+piggy:'<path d="M5 11a7 6 0 0 1 13-2l2-1v4l-1 1a7 6 0 0 1-3 4v3h-3v-2h-3v2H7v-3a6 6 0 0 1-2-4H3v-2z"/><circle cx="15" cy="10" r=".8"/>',
+repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+split:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 15h2M13 15h3"/>',compare:'<path d="M4 20V10M10 20V4M16 20v-8"/><path d="M14 8l4-4 3 3"/>',
+sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>',
+download:'<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 16v4h16v-4"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5"/>',
+trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4"/><path d="M12 13v4M8 21h8M10 17h4v4h-4z"/>',
+flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+pie:'<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',refund:'<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v8M9.5 10.5c0-1.2 1.1-2 2.5-2s2.5.6 2.5 1.8c0 2.5-5 1.4-5 4 0 1 1.1 1.7 2.5 1.7s2.5-.8 2.5-2"/>',
+tag:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.3"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+const CATIC={rev:'coins',oblig:'home',var:'cart',imp:'alert',form:'book',inv:'trend',dons:'heart',ep:'piggy'};
+const SECIC={subs:'repeat',plans:'split',plan:'compare',ai:'sparkle',csv:'upload',export:'download',share:'users','h-top':'list','h-cat':'pie','h-tab':'calendar','i-env':'briefcase','i-split':'pie',sim:'calc','ch-new':'flag',palmares:'trophy','x-cat':'pie','x-set':'refund','x-set2':'gear'};
+const ic=(n,col)=>`<span class="ic" style="--ic:${col||'var(--acc)'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]||ICON.tag}</svg></span>`;
+const catIc=c=>ic(CATIC[c]||'tag',c==='rev'||c==='ep'?'var(--ok)':c==='imp'?'var(--mid)':'var(--acc)');
 /* ================= sections repliables ================= */
 const OPEN=new Set();const op=id=>OPEN.has(id)?' open':'';
-const sec=(id,title,right,inner,sw)=>`<details class="sec" data-sec="${id}"${op(id)}><summary>${sw?`<span class="sw" style="background:${sw}"></span>`:''}<span class="st">${title}</span>${right?`<span class="num">${right}</span>`:''}</summary><div class="in">${inner}</div></details>`;
+const sec=(id,title,right,inner,sw)=>`<details class="sec" data-sec="${id}"${op(id)}><summary>${sw?`<span class="sw" style="background:${sw}"></span>`:SECIC[id]?ic(SECIC[id]):id.startsWith('i-')&&!id.startsWith('iv-')?ic('chart'):id.startsWith('a-')?ic('bank'):''}<span class="st">${title}</span>${right?`<span class="num">${right}</span>`:''}</summary><div class="in">${inner}</div></details>`;
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.sec){if(d.open)OPEN.add(d.dataset.sec);else OPEN.delete(d.dataset.sec)}},true);
 /* ================= vue : MOIS ================= */
 function vMois(){const m=ensureMonth(cur),t=totals(cur),R=t.rev||0;
@@ -117,7 +138,7 @@ function vMois(){const m=ensureMonth(cur),t=totals(cur),R=t.rev||0;
     let extra='',over=false;if((k==='oblig'||k==='var')&&R){const l=R*num(tg)/100-t[k];extra=l>=0?`Reste ${eur(l)}`:`Dépassé de ${eur(-l)}`;over=l<0}
     if(g==='wait'&&k!=='ep'&&tg&&R)extra=`Objectif ${eur(R*num(tg)/100)} d'ici la fin du mois`;
     if(k==='var'&&t.imp)extra+=`${extra?' · ':''}dont imprévus ${eur(t.imp)}`;
-    return`<div class="cat"><span class="dot" style="background:${gcol(g)}"></span><b>${lbl(k)}${k==='ep'&&live?' prévue':''}</b><span class="num">${eur(t[k])}</span><span class="pc">${pct(p)}${tg?' / '+tg+' %':''}</span>
+    return`<div class="cat"><span class="dot" style="background:${gcol(g)}"></span><b class="cl">${catIc(k)}${lbl(k)}${k==='ep'&&live?' prévue':''}</b><span class="num">${eur(t[k])}</span><span class="pc">${pct(p)}${tg?' / '+tg+' %':''}</span>
     ${extra?`<em class="${over?'over':''}">${extra}</em>`:''}</div>`}).join('');
   const top=`<div class="hero"><div>
       <p class="sub">${cur>mk(new Date())?'Prévu pour ce mois':live?'Disponible ce mois':'Épargné ce mois'}</p><div class="big ${t.ep<0?'neg':''}">${eur(t.ep)}</div>
@@ -130,12 +151,12 @@ function vMois(){const m=ensureMonth(cur),t=totals(cur),R=t.rev||0;
   const inst=instFor(cur);
   const card=c=>{const rows=list(m,c),ins=inst.filter(x=>x.cat===c);
     let info='';if(c==='imp'){info=`<p class="note" data-live="impinfo">${impInfo(cur)}</p>`}
-    return`<details class="sec" data-sec="c-${c}"${op('c-'+c)}><summary><span class="sw" style="background:${ccol(c)}"></span><span class="st">${lbl(c)}</span><span class="num" data-live="tot-${c}">${eur(sum(rows)+ins.reduce((s,x)=>s+x.v,0))}</span></summary><div class="in">${info}
+    return`<details class="sec" data-sec="c-${c}"${op('c-'+c)}><summary>${catIc(c)}<span class="st">${lbl(c)}</span><span class="num" data-live="tot-${c}">${eur(sum(rows)+ins.reduce((s,x)=>s+x.v,0))}</span></summary><div class="in">${info}
     ${rows.map((r,i)=>`<div class="row${space&&c!=='rev'?' s5':''}"><input data-f="n" data-c="${c}" data-i="${i}" value="${esc(r.n)}" placeholder="Nom" aria-label="Nom"><input class="am" inputmode="decimal" data-f="v" data-c="${c}" data-i="${i}" value="${r.v?esc(r.v):''}" placeholder="0" aria-label="Montant">${space&&c!=='rev'?`<select class="by" data-f="by" data-c="${c}" data-i="${i}" aria-label="Payé par"><option value="">?</option>${S.members.map(m=>`<option value="${esc(m)}"${r.by===m?' selected':''}>${esc(m.slice(0,6))}</option>`).join('')}</select>`:''}<button class="rec ${r.r?'on':''}" data-a="rec" data-c="${c}" data-i="${i}" aria-label="Récurrente" title="Recopier automatiquement chaque mois">↻</button><button class="x" data-a="del" data-c="${c}" data-i="${i}" aria-label="Supprimer">×</button></div>`).join('')}
     ${ins.map(x=>`<div class="ro"><span>${esc(x.n)} ${x.sub?`· abonnement, le ${x.day}`:`(${x.i}/${x.c})`}</span><span class="num">${fmt2.format(x.v)}</span></div>`).join('')}
     <button class="add" data-a="add" data-c="${c}">+ Ajouter</button>${c==='rev'||c==='oblig'?'<p class="note" style="margin:8px 0 0">↻ = recopiée automatiquement chaque mois.</p>':''}</div></details>`};
   const mCost=S.subs.filter(x=>x.on!==false).reduce((a,x)=>a+(x.freq==='annuel'?num(x.amount)/12:num(x.amount)),0);
-  const subs=`<details class="sec" data-sec="subs"${op('subs')}><summary><span class="st">${tname('subs')}</span><span class="num">${eur(mCost)} / mois</span></summary><div class="in">
+  const subs=`<details class="sec" data-sec="subs"${op('subs')}><summary>${ic(SECIC['subs'])}<span class="st">${tname('subs')}</span><span class="num">${eur(mCost)} / mois</span></summary><div class="in">
     <p class="note">Netflix, Spotify, forfait, salle de sport… Je te préviens ${num(S.subRemind)} jours avant chaque prélèvement, et le montant est compté automatiquement dans ton budget. ${S.subs.length?`Soit ${eur(mCost*12)} par an.`:''}</p>
     ${S.subs.map((x,i)=>{const d=nextDue(x),n=d?dayDiff(d):null;return`<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="row" style="grid-template-columns:minmax(0,1fr) 96px 44px"><input data-col="subs" data-i="${i}" data-f="n" value="${esc(x.n)}" placeholder="Nom (ex. Netflix)" aria-label="Nom"><input class="am" inputmode="decimal" data-col="subs" data-i="${i}" data-f="amount" value="${x.amount?esc(x.amount):''}" placeholder="0" aria-label="Montant"><button class="x" data-a="cdel" data-col="subs" data-i="${i}" aria-label="Supprimer">×</button></div>
       <div class="f3"><label class="l">Jour du prélèvement<input class="am" inputmode="numeric" data-col="subs" data-i="${i}" data-f="day" value="${esc(x.day||'')}"></label><label class="l">Fréquence<select data-col="subs" data-i="${i}" data-f="freq"><option value="mensuel"${x.freq!=='annuel'?' selected':''}>Mensuel</option><option value="annuel"${x.freq==='annuel'?' selected':''}>Annuel</option></select></label>
@@ -144,20 +165,20 @@ function vMois(){const m=ensureMonth(cur),t=totals(cur),R=t.rev||0;
       <label class="note" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-subon="${i}"${x.on!==false?' checked':''}> Actif (compté dans le budget et rappelé)</label>
       <p class="note" style="margin:2px 0 0;${n!==null&&n<=num(S.subRemind)&&x.on!==false?'color:var(--bad);font-weight:700':''}">${x.on===false?'En pause':d?`Prochain prélèvement : ${dfmt(d)} (${when(n)})`:''}</p></div>`}).join('')}
     <button class="add" style="margin-top:10px" data-a="cadd" data-col="subs">+ Nouvel abonnement</button></div></details>`;
-  const plans=`<details class="sec" data-sec="plans"${op('plans')}><summary><span class="st">${tname('plans')}</span>${S.plans.length?`<span class="num">${S.plans.length}</span>`:''}</summary><div class="in">
+  const plans=`<details class="sec" data-sec="plans"${op('plans')}><summary>${ic(SECIC['plans'])}<span class="st">${tname('plans')}</span>${S.plans.length?`<span class="num">${S.plans.length}</span>`:''}</summary><div class="in">
     <p class="note">Klarna, Alma, 4x sans frais… Indique le total et le nombre de mensualités : chaque échéance s'ajoute toute seule aux bons mois.</p>
     ${S.plans.map((p,i)=>{const done=p.start?Math.max(0,Math.min(num(p.count),mdiff(p.start,mk(new Date()))+1)):0;
       return`<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="row" style="grid-template-columns:minmax(0,1fr) 44px"><input data-col="plans" data-i="${i}" data-f="n" value="${esc(p.n)}" placeholder="Nom (ex. Klarna – baskets)" aria-label="Nom"><button class="x" data-a="cdel" data-col="plans" data-i="${i}" aria-label="Supprimer">×</button></div>
       <div class="f3"><label class="l">Total<input class="am" inputmode="decimal" data-col="plans" data-i="${i}" data-f="total" value="${p.total?esc(p.total):''}"></label><label class="l">Mensualités<input class="am" inputmode="numeric" data-col="plans" data-i="${i}" data-f="count" value="${p.count?esc(p.count):''}"></label><label class="l">1re échéance<input type="month" data-col="plans" data-i="${i}" data-f="start" value="${esc(p.start||'')}"></label><label class="l">Catégorie<select data-col="plans" data-i="${i}" data-f="cat">${allDep().map(c=>`<option value="${c}"${(p.cat||'var')===c?' selected':''}>${lbl(c)}</option>`).join('')}</select></label></div>
       <p class="note" style="margin:6px 0 0">${num(p.count)?`${fmt2.format(num(p.total)/num(p.count))} / mois · ${done}/${num(p.count)} payées`:''}</p></div>`}).join('')}
     <button class="add" style="margin-top:10px" data-a="cadd" data-col="plans">+ Nouveau paiement fractionné</button></div></details>`;
-  const planT=`<details class="sec" data-sec="plan"${op('plan')}><summary><span class="st">${tname('plan')}</span></summary><div class="in"><p class="note">Fixe ton budget en début de mois, compare à la fin.</p>
+  const planT=`<details class="sec" data-sec="plan"${op('plan')}><summary>${ic(SECIC['plan'])}<span class="st">${tname('plan')}</span></summary><div class="in"><p class="note">Fixe ton budget en début de mois, compare à la fin.</p>
     <div class="scroll"><table><thead><tr><th>Catégorie</th><th>Prévu</th><th>Réel</th><th>Écart</th></tr></thead><tbody>
     ${['rev',...SUMK].map(k=>{const real=k==='rev'?t.rev:t[k];const pl=m.plan[k];const d=pl!==undefined&&pl!==''?real-num(pl):null;
       const bad=d!==null&&((k==='rev'||k==='ep')?d<0:d>0);
       return`<tr><td>${lbl(k)}</td><td><input class="am" inputmode="decimal" data-plan="${k}" value="${pl!==undefined?esc(pl):''}" placeholder="–" aria-label="Prévu ${lbl(k)}"></td><td data-live="pr-${k}">${eur(real)}</td><td data-live="pd-${k}" class="${d===null?'':bad?'neg':'pos'}">${d===null?'–':sg(d)}</td></tr>`}).join('')}
     </tbody></table></div><button class="add" style="margin-top:10px" data-a="planfill">Remplir avec les % conseillés</button></div></details>`;
-  const ai=sample?`<details class="sec" data-sec="ai"${op('ai')}><summary><span class="st">${tname('ai')}</span></summary><div class="in"><p class="note">Un bilan clair de ton mois et des conseils concrets pour le suivant.</p>
+  const ai=sample?`<details class="sec" data-sec="ai"${op('ai')}><summary>${ic(SECIC['ai'])}<span class="st">${tname('ai')}</span></summary><div class="in"><p class="note">Un bilan clair de ton mois et des conseils concrets pour le suivant.</p>
     <div class="tools" style="margin:8px 0 0"><button class="pri" data-a="aimonth">Analyser ${esc(mlabel(cur))}</button>${aiCtl?'<button data-a="aistop">Arrêter</button>':''}</div><div class="ai" id="aiOut">${esc(aiOut['m'+cur]||'')}</div></div></details>`:'';
   const banner=empty&&!space?`<div class="banner"><p><b>Bienvenue sur Fincap !</b> Réponds à quelques questions et ton budget est prêt en 1 minute.</p><button class="pri" data-a="onb">Configurer mon budget</button></div>`:'';
   const up=upcoming(num(S.subRemind));
@@ -166,8 +187,8 @@ function vMois(){const m=ensureMonth(cur),t=totals(cur),R=t.rev||0;
     ${cur!==mk(new Date())?'<div class="tools"><button data-a="today">Revenir au mois actuel</button></div>':''}`,
     top,list:(()=>{const csv=sec('csv',tname('csv'),'','<p class="note">Exporte un relevé CSV depuis ta banque : les dépenses sont triées automatiquement.</p><button class="pri" data-a="csv">Choisir le fichier CSV</button>');
     const T={subs,plans,plan:planT,ai,csv,export:exportSec(),share:space?shareSec():''};const det=uiOrder('detail').filter(id=>!hidden(id)).map(card).join(''),tl=uiOrder('tools').filter(id=>!hidden(id)&&T[id]).map(id=>T[id]).join('');
-    return`<div class="col"><div class="gh"><h3 class="grp">${gname('detail')}</h3><button class="mini" data-a="cust" data-g="detail">Personnaliser</button></div>
-    ${det}<div class="gh"><h3 class="grp">${gname('tools')}</h3><button class="mini" data-a="cust" data-g="tools">Personnaliser</button></div>${tl||'<p class="note">Tout est masqué ici. Touche « Personnaliser » pour en réafficher.</p>'}</div>`})()}}
+    return`<div class="col"><div class="gh"><h3 class="grp ht">${ic('list')}${gname('detail')}</h3><button class="mini" data-a="cust" data-g="detail">Personnaliser</button></div>
+    ${det}<div class="gh"><h3 class="grp ht">${ic('wallet')}${gname('tools')}</h3><button class="mini" data-a="cust" data-g="tools">Personnaliser</button></div>${tl||'<p class="note">Tout est masqué ici. Touche « Personnaliser » pour en réafficher.</p>'}</div>`})()}}
 /* ================= personnalisation ================= */
 const GROUPS={detail:{t:'Détail du mois',ids:()=>['rev',...allDep()]},tools:{t:'Paiements et suivi',ids:()=>['share','subs','plans','plan','ai','csv','export']}};
 const TOOLN={subs:'Abonnements',plans:'Paiements en plusieurs fois',plan:'Prévu vs réel',ai:'Analyse de Claude',csv:'Importer un relevé bancaire',export:'Exporter en PDF ou Excel',share:'Partage et équilibre'};
@@ -188,7 +209,7 @@ function impInfo(k){const t=totals(k),b=num(S.impBudget);return`Enveloppe ${eur(
 
 /* ================= vue : HISTORIQUE + BILAN ================= */
 function vHist(){const all=monthsWithData();
-  if(!all.length)return{top:`<h2>Historique</h2><div class="empty">Remplis au moins un mois pour voir ton évolution.</div>`,list:''};
+  if(!all.length)return{top:`<h2 class="ht">${ic('bars')}Historique</h2><div class="empty">Remplis au moins un mois pour voir ton évolution.</div>`,list:''};
   const yrs=[...new Set(all.map(k=>k.slice(0,4)))];if(!yrs.includes(year))year=yrs[yrs.length-1];
   const ks=all.filter(k=>k.startsWith(year)),rows=ks.map(k=>({k,t:totals(k)}));
   const T={};['rev','out','ep',...DC,'var'].forEach(f=>T[f]=rows.reduce((s,r)=>s+(r.t[f]||0),0));
@@ -198,7 +219,7 @@ function vHist(){const all=monthsWithData();
   const wk=Object.keys(S.worth).filter(k=>k.startsWith(year)).sort();
   const w0=wk.length?num(S.worth[wk[0]]):null,w1=wk.length?num(S.worth[wk[wk.length-1]]):null;
   const best=rows.slice().sort((a,b)=>b.t.ep-a.t.ep)[0];
-  return{top:`<h2>Bilan ${year} : ${eur(T.ep)} mis de côté</h2><p class="sub">${ks.length} mois remplis · taux d'épargne ${pct(T.rev?T.ep/T.rev:NaN)}</p>
+  return{top:`<h2 class="ht">${ic('bars')}Bilan ${year} : ${eur(T.ep)} mis de côté</h2><p class="sub">${ks.length} mois remplis · taux d'épargne ${pct(T.rev?T.ep/T.rev:NaN)}</p>
     <div class="years">${yrs.map(y=>`<button class="${y===year?'pri':''}" data-a="year" data-y="${y}">${y}</button>`).join('')}</div>
     <div class="kpis"><div class="kpi"><small>Revenus</small><strong>${eur(T.rev)}</strong></div><div class="kpi"><small>Dépenses</small><strong>${eur(T.out)}</strong></div><div class="kpi"><small>Épargne</small><strong class="${T.ep<0?'neg':'pos'}">${eur(T.ep)}</strong></div><div class="kpi"><small>Meilleur mois</small><strong style="text-transform:capitalize">${best?esc(mshort(best.k)):'–'}</strong></div>${w0!==null?`<div class="kpi"><small>Patrimoine</small><strong>${eur(w1)}</strong><small>${wk.length>1?sg(w1-w0)+' sur l\'année':'1 relevé'}</small></div>`:''}</div>
     <div class="legend">${SUMK.map(k=>`<span><i class="dot" style="background:var(--c-${k})"></i>${lbl(k)}</span>`).join('')}</div>
@@ -222,7 +243,7 @@ function vGoals(){const G=S.goals;const tot=G.reduce((s,g)=>s+goalSaved(g),0),tg
     <div class="f3"><label class="l">Objectif<input class="am" inputmode="decimal" data-col="goals" data-i="${i}" data-f="target" value="${g.target?esc(g.target):''}"></label>${g.link?`<label class="l">Déjà épargné<span class="linked">${eur(goalSaved(g))}</span></label>`:`<label class="l">Déjà épargné<input class="am" inputmode="decimal" data-col="goals" data-i="${i}" data-f="saved" value="${g.saved?esc(g.saved):''}"></label>`}<label class="l">Échéance<input type="month" data-col="goals" data-i="${i}" data-f="due" value="${esc(g.due||'')}"></label>
     <label class="l" style="grid-column:1/-1">Relié à un livret ou un placement<select data-col="goals" data-i="${i}" data-f="link"><option value="">Non, je saisis le montant moi-même</option>${S.assets.map(a=>`<option value="a:${esc(a.id)}"${g.link==='a:'+a.id?' selected':''}>${esc(a.n||'Sans nom')} (${eur(num(a.val))})</option>`).join('')}${S.invest.map(x=>`<option value="i:${esc(x.id)}"${g.link==='i:'+x.id?' selected':''}>${esc(x.n||'Sans nom')} (${eur(num(x.val))})</option>`).join('')}</select></label></div>
     <div class="bar"><i style="width:${p*100}%"></i></div><p class="note">${goalNote(g)}</p></div>`}).join('');
-  return{top:`<h2>Objectifs d'épargne</h2><p class="sub">${G.length?`${eur(tot)} épargnés sur ${eur(tg)} visés`:'Voyage, permis, fonds d\'urgence… fixe une cible et une date, je calcule combien mettre de côté chaque mois.'}</p>
+  return{top:`<h2 class="ht">${ic('target')}Objectifs d'épargne</h2><p class="sub">${G.length?`${eur(tot)} épargnés sur ${eur(tg)} visés`:'Voyage, permis, fonds d\'urgence… fixe une cible et une date, je calcule combien mettre de côté chaque mois.'}</p>
     <div class="kpis"><div class="kpi"><small>Fonds d'urgence</small><strong class="${cover>=3?'pos':cover>=1?'':'neg'}">${ob?cover.toFixed(1).replace('.',',')+' mois':'–'}</strong><small>${ob?`${eur(liv)} sur livrets ÷ ${eur(ob)} de charges fixes / mois · cible 3 à 6 mois`:'Ajoute un placement « Livret / épargne » dans Patrimoine'}</small></div>
     ${ob?`<div class="kpi"><small>Pour 3 mois de sécurité</small><strong>${eur(Math.max(0,ob*3-liv))}</strong><small>à mettre de côté</small></div><div class="kpi"><small>Pour 6 mois</small><strong>${eur(Math.max(0,ob*6-liv))}</strong><small>à mettre de côté</small></div>`:''}</div>`,
    list:`<div class="grid" style="margin-top:8px">${items}<button class="add" style="min-height:120px" data-a="cadd" data-col="goals">+ Nouvel objectif</button></div>${motivation()}`}}
@@ -289,11 +310,11 @@ function vAssets(){const A=S.assets,iv=invVal(),own=ownVal(),val=own+iv;
   const liv=by[TYPES[0]]||0,ob=avgOblig(),wk=Object.keys(S.worth).sort();
   const items=A.map((a,i)=>sec('a-'+(a.id||i),esc(a.n||'Sans nom'),eur(num(a.val)),`<div class="row" style="grid-template-columns:minmax(0,1fr) 44px"><input data-col="assets" data-i="${i}" data-f="n" value="${esc(a.n)}" placeholder="Nom (ex. Livret A, appartement…)" aria-label="Nom"><button class="x" data-a="cdel" data-col="assets" data-i="${i}" aria-label="Supprimer">×</button></div>
     <div class="f3"><label class="l">Type<select data-col="assets" data-i="${i}" data-f="type">${TYPES.map(t=>`<option${t===a.type?' selected':''}>${t}</option>`).join('')}</select></label><label class="l">Valeur actuelle<input class="am" inputmode="decimal" data-col="assets" data-i="${i}" data-f="val" value="${a.val?esc(a.val):''}"></label></div>${(()=>{const pl=plafOf(a);if(!pl)return'';const r=num(a.val)/pl.v;return`<div class="bar"><i style="width:${Math.min(100,r*100)}%;background:var(--acc)"></i></div><p class="note">${pct(r)} du plafond ${pl.n} (${eur(pl.v)})${r>=1?' : plafond atteint, pense à un autre placement':` · encore ${eur(pl.v-num(a.val))} possibles`}</p>`})()}`)).join('');
-  return{top:`<h2>Patrimoine</h2><p class="sub">Tout ce que tu possèdes : livrets, biens, et tes investissements.</p>
+  return{top:`<h2 class="ht">${ic('bank')}Patrimoine</h2><p class="sub">Tout ce que tu possèdes : livrets, biens, et tes investissements.</p>
    <div class="kpis"><div class="kpi"><small>Valeur totale</small><strong>${eur(val)}</strong></div><div class="kpi"><small>Dont investissements</small><strong>${eur(iv)}</strong></div><div class="kpi"><small>Fonds d'urgence</small><strong>${ob?(liv/ob).toFixed(1).replace('.',',')+' mois':'–'}</strong><small>livrets ÷ charges fixes</small></div></div>
    ${wk.length>1?`<h4>Évolution</h4><div class="fig s"><svg data-chart="worth" role="img" aria-label="Évolution du patrimoine"></svg></div>`:''}
    ${split?`<div class="cats" style="max-width:640px;margin-top:10px">${split}</div>`:''}`,
-   list:`<div class="col"><h3 class="grp">Mes biens et livrets</h3>${items}<button class="add" style="min-height:56px" data-a="cadd" data-col="assets">+ Ajouter un livret ou un bien</button>
+   list:`<div class="col"><h3 class="grp ht">${ic('bank')}Mes biens et livrets</h3>${items}<button class="add" style="min-height:56px" data-a="cadd" data-col="assets">+ Ajouter un livret ou un bien</button>
    <p class="note">Tes placements en bourse, crypto, etc. se gèrent dans l'onglet Investissements et sont ajoutés ici automatiquement.</p></div>`}}
 
 /* ================= vue : INVESTISSEMENTS ================= */
@@ -314,14 +335,14 @@ function vInvest(){const I=S.invest,v=invVal(),p=invTot(),g=v-p,t=totals(cur),th
   const envs={};I.forEach(x=>{const e=x.env||'Autre';envs[e]=envs[e]||{p:0,v:0};envs[e].p+=invPaid(x);envs[e].v+=num(x.val)});
   const envT=Object.entries(envs).map(([e,o])=>{const g=o.v-o.p;return`<div class="ro" style="flex-wrap:wrap"><span><b style="color:var(--ink)">${esc(e)}</b> · versé ${eur(o.p)}</span><span class="num">${eur(o.v)} <span class="${g<0?'neg':'pos'}">${o.p?pct(g/o.p):''}</span></span>${e==='PEA'?`<span class="note" style="flex-basis:100%">Plafond de versements : ${eur(o.p)} / 150 000 € (${pct(o.p/150000)})</span>`:''}</div>`}).join('');
   const sm=S.sim,res=simulate();
-  return{top:`<h2>Investissements</h2><p class="sub">Suis tes placements : ce que tu as versé, ce que ça vaut, et ta performance.</p>
+  return{top:`<h2 class="ht">${ic('trend')}Investissements</h2><p class="sub">Suis tes placements : ce que tu as versé, ce que ça vaut, et ta performance.</p>
    <div class="kpis"><div class="kpi"><small>Valeur actuelle</small><strong>${eur(v)}</strong></div><div class="kpi"><small>Total versé</small><strong>${eur(p)}</strong></div><div class="kpi"><small>Plus-value</small><strong class="${g<0?'neg':'pos'}">${sg(g)}</strong><small>${p?pct(g/p):''}</small></div>
    <div class="kpi"><small>Investi ce mois-ci</small><strong>${eur(thisM)}</strong><small>${R?`objectif ${eur(tg)} (${num(S.targets.inv)} %)`:''}</small></div></div>
    ${hk.length>1?`<h4>Valeur et versements</h4><div class="fig s"><svg data-chart="inv" role="img" aria-label="Valeur des investissements dans le temps"></svg></div><div class="legend"><span><i class="dot" style="background:var(--c-ep)"></i>Valeur</span><span><i class="dot" style="background:var(--mute)"></i>Versé</span></div>`:''}`,
-   list:`<div class="col"><h3 class="grp">Mes placements</h3>${items}<button class="add" style="min-height:56px" data-a="cadd" data-col="invest">+ Ajouter un placement</button>
+   list:`<div class="col"><h3 class="grp ht">${ic('chart')}Mes placements</h3>${items}<button class="add" style="min-height:56px" data-a="cadd" data-col="invest">+ Ajouter un placement</button>
    ${envT?sec('i-env','Par enveloppe','',envT+'<p class="note">Plafonds en vigueur fin 2026, à vérifier sur service-public.fr.</p>'):''}
    ${split?sec('i-split','Répartition','',`<div class="cats">${split}</div>`):''}
-   <details class="sec" data-sec="sim"${op('sim')}><summary><span class="st">Simulateur : combien j'aurai dans X ans ?</span></summary><div class="in"><p class="note">Par défaut : ta valeur actuelle et ton rythme d'investissement réel. Change les chiffres pour tester d'autres scénarios.</p>
+   <details class="sec" data-sec="sim"${op('sim')}><summary>${ic('calc')}<span class="st">Simulateur : combien j'aurai dans X ans ?</span></summary><div class="in"><p class="note">Par défaut : ta valeur actuelle et ton rythme d'investissement réel. Change les chiffres pour tester d'autres scénarios.</p>
    <div class="f3"><label class="l">Capital de départ<input class="am" inputmode="decimal" data-sim="init" value="${esc(sm.init)}" placeholder="${Math.round(v)}"></label><label class="l">Versement / mois<input class="am" inputmode="decimal" data-sim="monthly" value="${esc(sm.monthly)}" placeholder="${Math.round(avgInv())}"></label><label class="l">Rendement annuel (%)<input class="am" inputmode="decimal" data-sim="rate" value="${esc(sm.rate)}"></label><label class="l">Durée (années)<input class="am" inputmode="numeric" data-sim="years" value="${esc(sm.years)}"></label></div>
    <div id="simOut">${simOut(res)}</div><div class="fig s"><svg data-chart="sim" role="img" aria-label="Projection du capital"></svg></div>
    <p class="note">Simulation indicative : les rendements réels varient et ne sont pas garantis.</p></div></details></div>`}}
@@ -332,7 +353,7 @@ const simOut=r=>`<div class="kpis"><div class="kpi"><small>Capital final</small>
 
 /* ================= vue : RÉGLAGES ================= */
 function vOpts(){const t=S.targets,s=TK.reduce((a,k)=>a+num(t[k]),0);
-  return{top:`<h2>Réglages</h2><p class="sub">Répartition conseillée, alertes, imprévus, import et sauvegarde.</p>`,
+  return{top:`<h2 class="ht">${ic('gear')}Réglages</h2><p class="sub">Répartition conseillée, alertes, imprévus, import et sauvegarde.</p>`,
    list:`<div class="grid" style="margin-top:18px"><div class="card"><h3>Répartition conseillée</h3>
    <div class="f3" style="margin-top:10px">${TK.map(k=>`<label class="l">${lbl(k)} (%)<input class="am" inputmode="decimal" data-tg="${k}" value="${esc(t[k])}"></label>`).join('')}</div>
    <p class="note" id="tsum">Total : ${s} %${s!==100?' (devrait faire 100 %)':''}</p>
@@ -637,7 +658,7 @@ function vShared(){if(!SH)return{top:'<p class="sub">Chargement du budget partag
     <div><div class="card"><h3>Qui doit combien</h3>${mv.length?mv.map((x,k)=>`<div class="settle"><p><b>${esc(x.from)}</b> doit <b>${eur(x.v)}</b> à <b>${esc(x.to)}</b></p><button data-a="xsettle" data-k="${k}">Marquer comme réglé</button></div>`).join(''):'<p style="margin:8px 0 0;font-weight:700;color:var(--ok)">✓ Vous êtes à l\'équilibre</p>'}
     <p class="note" style="margin-top:10px">Calculé sur toutes vos dépenses depuis le début, moins les remboursements.</p></div>
     <div class="kpis">${SH.members.map(m=>`<div class="kpi"><small>${esc(m)} a payé</small><strong>${eur(paid[m])}</strong><small>sa part : ${eur(tot*pc[m])}</small></div>`).join('')}</div></div></div>`,
-   list:`<div class="col"><div class="gh"><h3 class="grp">Dépenses du mois</h3></div>
+   list:`<div class="col"><div class="gh"><h3 class="grp ht">${ic('list')}Dépenses du mois</h3></div>
     ${ops.length?ops.map(o=>`<button class="xrow" data-a="xedit" data-id="${esc(o.id)}"><span><b>${esc(o.n||'Dépense')}</b><small>${esc((o.d||'').split('-').reverse().slice(0,2).join('/'))} · ${esc(o.cat||'Autre')} · payé par ${esc(o.by||'?')}</small></span><span class="num">${esc(fmt2.format(num(o.v)))}</span></button>`).join(''):'<div class="empty">Aucune dépense commune ce mois-ci. Ajoute la première avec le bouton +.</div>'}
     ${Object.keys(bycat).length?sec('x-cat','Par catégorie','',Object.entries(bycat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="ro"><span>${esc(c)}</span><span class="num">${eur(v)} · ${pct(tot?v/tot:0)}</span></div>`).join('')):''}
     ${settles.length?sec('x-set','Remboursements','',settles.map(o=>`<div class="ro"><span>${esc((o.d||'').split('-').reverse().join('/'))} · ${esc(o.from)} → ${esc(o.to)}</span><span class="num">${esc(fmt2.format(num(o.v)))} <button class="x" style="min-height:32px;min-width:32px;font-size:16px" data-a="xdel" data-id="${esc(o.id)}" aria-label="Annuler ce remboursement">×</button></span></div>`).join('')):''}
@@ -747,16 +768,16 @@ function motivation(){const st=streaks(),B=badges(),nb=B.filter(b=>b[2]).length,
   const chal=act.map(({c,i})=>{const days=[...Array(num(c.days))].map((_,j)=>addDays(c.start,j)),n=c.checks.length;
     return`<div class="card"><div class="t"><h3>${esc(c.t)}</h3><span class="num">${n}/${c.days}</span></div><div class="days">${days.map((d,j)=>`<button data-a="chday" data-i="${i}" data-d="${d}" class="${c.checks.includes(d)?'on':''}"${d>today_?' disabled':''} aria-label="Jour ${j+1}">${j+1}</button>`).join('')}</div>
     <div class="bar"><i style="width:${n/c.days*100}%;background:var(--acc)"></i></div><p class="note">Coche chaque jour réussi. ${days[days.length-1]<today_?'Le défi est terminé : valide-le ou abandonne.':''}</p><button class="mini" data-a="chquit" data-i="${i}">Abandonner</button></div>`}).join('');
-  return`<div class="col" style="max-width:none"><div class="gh"><h3 class="grp">Défis</h3></div>
+  return`<div class="col" style="max-width:none"><div class="gh"><h3 class="grp ht">${ic('flag')}Défis</h3></div>
   <div class="kpis"><div class="kpi"><small>Série en cours</small><strong>${st.cur} mois</strong><small>plan respecté d'affilée</small></div><div class="kpi"><small>Meilleure série</small><strong>${st.best} mois</strong></div><div class="kpi"><small>Défis réussis</small><strong>${done.filter(c=>c.status==='ok').length}</strong></div></div>
   <div class="grid">${chal}</div>
   ${sec('ch-new','Lancer un défi','',`<div class="chips">${CH.map((c,j)=>`<button data-a="chstart" data-j="${j}">${c[0]}</button>`).join('')}</div><h4>Ou crée le tien</h4><div class="f3"><label class="l">Défi<input id="ch-t" placeholder="ex. Pas de café acheté"></label><label class="l">Nombre de jours<input id="ch-d" class="am" inputmode="numeric" value="7"></label></div><button class="pri" style="width:100%;margin-top:8px" data-a="chcustom">Lancer ce défi</button>`)}
   ${(()=>{const Y=String(new Date().getFullYear()),YB=yearBadges(Y),ny=YB.filter(b=>b[2]).length;
     const past=[...new Set(monthsWithData().map(k=>k.slice(0,4)))].filter(y=>y<Y).sort().reverse().map(y=>({y,b:yearBadges(y).filter(b=>b[2])})).filter(x=>x.b.length);
-    return`<div class="gh"><h3 class="grp">Badges ${Y} · ${ny}/${YB.length}</h3></div><p class="note" style="margin:-4px 0 10px">Valables jusqu'au 31 décembre ${Y}. Ils repartent à zéro le 1er janvier : à toi de les regagner l'an prochain.</p>
+    return`<div class="gh"><h3 class="grp ht">${ic('trophy')}Badges ${Y} · ${ny}/${YB.length}</h3></div><p class="note" style="margin:-4px 0 10px">Valables jusqu'au 31 décembre ${Y}. Ils repartent à zéro le 1er janvier : à toi de les regagner l'an prochain.</p>
     <div class="badges">${YB.map(([t,d,ok])=>`<div class="badge yr ${ok?'on':''}">${MEDAL}<b>${t}</b><span>${d}</span>${ok?`<small>Expire le 31/12/${Y}</small>`:''}</div>`).join('')}</div>
     ${past.length?sec('palmares','Palmarès des années passées','',past.map(x=>`<p style="margin:6px 0"><b>${x.y}</b> · ${x.b.length} badge${x.b.length>1?'s':''} : ${x.b.map(b=>b[0]).join(', ')}</p>`).join('')):''}`})()}
-  <div class="gh"><h3 class="grp">Badges permanents · ${nb}/${B.length}</h3></div><p class="note" style="margin:-4px 0 10px">Gagnés pour toujours.</p>
+  <div class="gh"><h3 class="grp ht">${ic('trophy')}Badges permanents · ${nb}/${B.length}</h3></div><p class="note" style="margin:-4px 0 10px">Gagnés pour toujours.</p>
   <div class="badges">${B.map(([t,d,ok])=>`<div class="badge ${ok?'on':''}">${MEDAL}<b>${t}</b><span>${d}</span></div>`).join('')}</div></div>`}
 
 /* ================= export PDF / Excel ================= */
