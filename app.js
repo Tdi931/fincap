@@ -396,6 +396,7 @@ function vOpts(){const t=S.targets,s=TK.reduce((a,k)=>a+num(t[k]),0);
    <div class="card"><h3>Import bancaire</h3><p class="note">Exporte un relevé CSV depuis l'appli ou le site de ta banque, puis importe-le : les dépenses sont triées automatiquement. Quand tu corriges une catégorie, l'app retient le mot-clé.</p><button class="pri" data-a="csv">Importer un relevé CSV</button>
    <h4>Règles de tri (${S.rules.length})</h4>${S.rules.map((r,i)=>`<div class="row" style="grid-template-columns:minmax(0,1fr) 130px 44px"><input data-col="rules" data-i="${i}" data-f="kw" value="${esc(r.kw)}" aria-label="Mot-clé"><select data-col="rules" data-i="${i}" data-f="cat">${['rev',...allDep(),'skip'].map(c=>`<option value="${c}"${r.cat===c?' selected':''}>${lbl(c)}</option>`).join('')}</select><button class="x" data-a="cdel" data-col="rules" data-i="${i}" aria-label="Supprimer">×</button></div>`).join('')}
    <button class="add" data-a="cadd" data-col="rules">+ Ajouter une règle</button></div>
+   ${SBC?`<div class="card"><h3 class="ht">${ic('users')}Mon compte</h3><p class="note">Connecté en tant que <b style="color:var(--ink)">${esc(SBU&&SBU.email||'')}</b>. Tes données sont sauvegardées en ligne et synchronisées sur tous tes appareils.</p><button data-a="sbout">${armed==='sbout'?'Confirmer la déconnexion':'Se déconnecter'}</button></div>`:''}
    <div class="card"><h3>Sauvegarde</h3><p class="note">Copie tes données pour les garder ailleurs, ou colle une sauvegarde pour la restaurer.</p>
    <textarea class="mono" id="io" aria-label="Données"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button data-a="exp">Copier mes données</button><button data-a="imp">${armed==='imp'?'Confirmer : tout remplacer':'Restaurer depuis le texte'}</button></div><p class="note" id="iomsg"></p></div></div>`}}
 
@@ -455,12 +456,14 @@ function refreshTop(){const v=view();if(v==='options'||space)return;const o=VIEW
 /* ================= stockage ================= */
 function save(){dirty=true;status('Enregistrement…');clearTimeout(timer);timer=setTimeout(flush,700)}
 async function flush(){if(saving){timer=setTimeout(flush,400);return}if(!dirty)return;dirty=false;saving=true;
-  try{if(ref){await ref.set({state:JSON.parse(JSON.stringify(S)),at:new Date().toISOString()});status('✓ À jour')}
+  try{if(SBC&&!space){try{localStorage.setItem('budget-app-v1',JSON.stringify(S))}catch(e){}}
+    if(ref){await ref.set({state:JSON.parse(JSON.stringify(S)),at:new Date().toISOString()});status(SBC?'✓ Synchronisé':'✓ À jour')}
       else{try{localStorage.setItem('budget-app-v1',JSON.stringify(S));status('✓ Enregistré sur cet appareil')}catch(e){status('Non enregistré')}}}
   catch(e){if(e&&e.code==='unavailable'){dirty=true;timer=setTimeout(flush,1500+Math.random()*1000);status('Nouvel essai…')}
-    else if(e&&e.code==='quota_exceeded')status('Espace de stockage plein');else status('Erreur d\'enregistrement')}
+    else if(e&&e.code==='quota_exceeded')status('Espace de stockage plein');else if(SBC){dirty=true;timer=setTimeout(flush,5000);status('Hors connexion : enregistré sur ce téléphone')}else status('Erreur d\'enregistrement')}
   saving=false}
 async function load(){
+  if(!window.claude){if(await initCloud())return}
   try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=db&&user?await user.id():null;
     claude.use('sample').then(s=>{sample=s;if(s&&(view()==='mois'||view()==='trading'))render()});
     claude.use('assets').then(a=>{assets=a});
@@ -477,8 +480,8 @@ document.addEventListener('visibilitychange',async()=>{if(document.visibilitySta
 /* ================= modale, toast ================= */
 function openModal(html,wide){$('dlg').innerHTML=html;$('dlg').classList.toggle('wide',!!wide);$('ov').hidden=false;setTimeout(()=>{const f=$('dlg').querySelector('[autofocus],input,select');f&&f.focus()},30)}
 function closeModal(){custG=null;$('ov').hidden=true;$('dlg').innerHTML='';jEdit=null;csvRows=null}
-$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeModal()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeModal()});
+$('ov').addEventListener('click',e=>{if(e.target===$('ov')&&!authLock)closeModal()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden&&!authLock)closeModal()});
 function toast(msg,fn){$('toastT').textContent=msg;undo=fn||null;$('toastU').hidden=!fn;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true;undo=null},6000)}
 
 function quickHTML(){qManual=false;return`<h3>Ajouter une dépense</h3>
@@ -569,7 +572,7 @@ const NEWC={goals:()=>({n:'',target:0,saved:0,due:''}),trades:()=>({m:cur,dep:0,
   plans:()=>({id:uid(),n:'',total:0,count:4,start:mk(new Date()),cat:'var'}),rules:()=>({kw:'',cat:'var'})};
 function snapWorth(){const k=mk(new Date());S.worth[k]=Math.round(assetVal());if(S.invest.length)S.invHist[k]={v:Math.round(invVal()),i:Math.round(invTot())}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,c=b.dataset.c,i=+b.dataset.i,col=b.dataset.col;
-  if(!['imp','custdel','chquit','xdelq','xsettle','xleave'].includes(a)&&armed)armed=null;
+  if(!['imp','custdel','chquit','xdelq','xsettle','xleave','sbout'].includes(a)&&armed)armed=null;
   switch(a){
   case'prev':case'next':cur=shift(cur,a==='prev'?-1:1);render();return;
   case'today':cur=mk(new Date());render();return;
@@ -910,6 +913,75 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   case'xp':doExport(b.dataset.f,b.dataset.r);return;
   }});
 try{claude.use('downloads').then(d=>{downloads=d}).catch(()=>{})}catch(e){}
+
+/* ================= compte en ligne (Supabase, version indépendante) ================= */
+const SB_URL='https://jwvlfzcapduiqjczjqvt.supabase.co',SB_KEY='sb_publishable_0lX1x6tOg-v2kNdgjUkueg_v0THti0N',SITE='https://tdi931.github.io/fincap/';
+let SBC=null,SBU=null,authLock=false,authMode='in';
+function sbDB(){const uid=SBU.id;
+  const pass=r=>{if(r.error)throw r.error;return r.data};
+  const opsCol=code=>({
+    add:async d=>{const r=pass(await SBC.from('ops').insert({code,data:d}).select('id').single());return opsDoc(code,r.id)},
+    doc:id=>opsDoc(code,id),
+    onSnapshot:(next,err)=>{let alive=true;const pull=async()=>{try{const rows=pass(await SBC.from('ops').select('id,data').eq('code',code).order('created_at'));if(alive)next({docs:rows.map(x=>({id:x.id,data:()=>x.data}))})}catch(e){err&&err(e)}};
+      pull();const ch=SBC.channel('ops-'+code+'-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'ops',filter:'code=eq.'+code},pull).subscribe();
+      return()=>{alive=false;SBC.removeChannel(ch)}}});
+  const opsDoc=(code,id)=>({id,
+    get:async()=>{const r=pass(await SBC.from('ops').select('data').eq('id',id).maybeSingle());return{exists:!!r,data:()=>r&&r.data}},
+    set:async d=>{pass(await SBC.from('ops').upsert({id,code,data:d}))},
+    update:async d=>{const r=pass(await SBC.from('ops').select('data').eq('id',id).single());pass(await SBC.from('ops').update({data:{...r.data,...d}}).eq('id',id))},
+    delete:async()=>{pass(await SBC.from('ops').delete().eq('id',id))}});
+  const hhDoc=code=>({
+    get:async()=>{let r=pass(await SBC.from('households').select('header').eq('code',code).maybeSingle());let h=r&&r.header;
+      if(!h){const j=await SBC.rpc('join_household',{c:code});h=j.error?null:j.data}return{exists:!!h,data:()=>({state:h})}},
+    set:async d=>{pass(await SBC.from('households').upsert({code,header:d.state}));await SBC.from('household_members').upsert({code,user_id:uid},{ignoreDuplicates:true})},
+    onSnapshot:(next)=>{const pull=async()=>{const r=await SBC.from('households').select('header').eq('code',code).maybeSingle();if(r.data)next({exists:true,data:()=>({state:r.data.header})})};
+      const ch=SBC.channel('hh-'+code+'-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'households',filter:'code=eq.'+code},pull).subscribe();return()=>SBC.removeChannel(ch)},
+    collection:c=>opsCol(code)});
+  const budDoc={get:async()=>{const r=pass(await SBC.from('budgets').select('state').eq('user_id',uid).maybeSingle());return{exists:!!r,data:()=>r&&{state:r.state}}},
+    set:async d=>{pass(await SBC.from('budgets').upsert({user_id:uid,state:d.state,updated_at:new Date().toISOString()}))}};
+  return{doc:p=>{if(p.startsWith('data/users/'))return budDoc;const m=p.match(/^foyers\/([^/]+)(?:\/ops\/(.+))?$/);if(m&&m[2])return opsDoc(m[1],m[2]);if(m)return hhDoc(m[1]);throw new Error('chemin inconnu '+p)},
+    collection:p=>{const m=p.match(/^foyers\/([^/]+)\/ops$/);if(m)return opsCol(m[1]);throw new Error('collection inconnue '+p)}}}
+async function initCloud(){try{await loadLib('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js','supabase')}catch(e){return false}
+  try{SBC=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){SBC=null;return false}
+  SBC.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){SBU=ses&&ses.user;authLock=true;openModal(authHTML('newpw'))}});
+  status('Connexion…');let ses=null;try{ses=(await SBC.auth.getSession()).data.session}catch(e){}
+  if(ses&&ses.user){await startCloud(ses.user);return true}
+  render();authLock=true;openModal(authHTML('in'));return true}
+async function startCloud(u){SBU=u;authLock=false;closeModal();DB=sbDB();ref=DB.doc('data/users/'+u.id+'/budget');PREF=ref;
+  let local=null;try{const x=localStorage.getItem('budget-app-v1');if(x)local=norm(JSON.parse(x))}catch(e){}
+  try{const d=await ref.get();if(d.exists&&d.data().state&&Object.keys(d.data().state).length){S=norm(d.data().state)}
+    else{S=local||S;dirty=true;await flush();if(local&&monthsWithData().length)toast('Tes données de ce téléphone sont maintenant sauvegardées en ligne')}}
+  catch(e){if(local)S=local;status('Hors connexion : données de ce téléphone')}
+  P=S;if(!$('st').textContent.startsWith('Hors'))status('✓ Synchronisé');render();
+  {const last=lsGet('fincap-space');if(last&&P.spaces.some(x=>x.code===last)){switchSpace(last);return}}maybeOnb()}
+function authHTML(m){authMode=m;const L={in:['Connexion','Se connecter'],up:['Créer ton compte','Créer mon compte'],forgot:['Mot de passe oublié','Recevoir le lien'],newpw:['Nouveau mot de passe','Enregistrer']}[m];
+  return`<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><svg width="44" height="44" viewBox="0 0 76 76" aria-hidden="true"><rect width="76" height="76" rx="18" fill="#00c2a8"/><path d="M0 46 L76 18 V58 a18 18 0 0 1-18 18 H18 a18 18 0 0 1-18-18Z" fill="#3a1aa8"/><path d="M22 54V22h18M22 37h13" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 50l8-16 8 16" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg><h3 style="margin:0">${L[0]}</h3></div>
+  <p class="note">${m==='up'?'Ton compte garde ton budget en sécurité et le synchronise sur ton téléphone et ton ordi.':m==='forgot'?'Indique ton e-mail : tu recevras un lien pour choisir un nouveau mot de passe.':m==='newpw'?'Choisis ton nouveau mot de passe (8 caractères minimum).':'Retrouve ton budget sur tous tes appareils.'}</p>
+  <form id="authf" onsubmit="return false" style="display:grid;gap:10px;margin-top:8px">
+  ${m!=='newpw'?`<label class="l">E-mail<input type="email" id="au-e" autocomplete="email" inputmode="email" autocapitalize="none"></label>`:''}
+  ${m!=='forgot'?`<label class="l">Mot de passe<input type="password" id="au-p" autocomplete="${m==='in'?'current-password':'new-password'}"></label>`:''}
+  <p class="note" id="au-msg" style="margin:0"></p>
+  <button class="pri" style="width:100%" data-a="auth">${L[1]}</button></form>
+  <div style="display:grid;gap:6px;margin-top:12px;text-align:center">
+  ${m==='in'?'<button class="linkb" data-a="authm" data-m="up">Pas encore de compte ? Créer un compte</button><button class="linkb" data-a="authm" data-m="forgot">Mot de passe oublié ?</button>':m!=='newpw'?'<button class="linkb" data-a="authm" data-m="in">J\'ai déjà un compte : me connecter</button>':''}
+  ${m!=='newpw'?'<button class="linkb" style="color:var(--mute)" data-a="authlocal">Continuer sans compte (données seulement sur ce téléphone)</button>':''}</div>`}
+const authErr=e=>{const t=String(e&&e.message||e||'');return/Invalid login/i.test(t)?'E-mail ou mot de passe incorrect.':/not confirmed/i.test(t)?'Confirme d\'abord ton e-mail avec le lien reçu (regarde aussi les spams).':/already registered|already exists/i.test(t)?'Un compte existe déjà avec cet e-mail : connecte-toi.':/Password should be|at least/i.test(t)?'Le mot de passe doit faire au moins 8 caractères.':/rate limit|too many/i.test(t)?'Trop d\'essais, réessaie dans quelques minutes.':/fetch|network/i.test(t)?'Pas de connexion internet.':'Erreur : '+t}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||!SBC)return;const a=b.dataset.a;
+  if(a==='authm'){$('dlg').innerHTML=authHTML(b.dataset.m);return}
+  if(a==='authlocal'){authLock=false;closeModal();SBC=null;ref=null;PREF=null;try{const x=localStorage.getItem('budget-app-v1');if(x)S=norm(JSON.parse(x))}catch(err){}P=S;status('✓ Enregistré sur cet appareil');render();maybeOnb();return}
+  if(a==='sbout'){if(armed!=='sbout'){armed='sbout';b.textContent='Confirmer la déconnexion';return}armed=null;await flushNow();await SBC.auth.signOut();try{localStorage.removeItem('budget-app-v1');localStorage.removeItem('fincap-space')}catch(err){}location.reload();return}
+  if(a!=='auth')return;const msg=$('au-msg'),em=($('au-e')||{}).value?.trim(),pw=($('au-p')||{}).value||'';msg.style.color='var(--bad)';
+  if(authMode!=='newpw'&&!/^\S+@\S+\.\S+$/.test(em||'')){msg.textContent='Indique un e-mail valide.';return}
+  if(authMode!=='forgot'&&pw.length<(authMode==='in'?1:8)){msg.textContent=authMode==='in'?'Indique ton mot de passe.':'Le mot de passe doit faire au moins 8 caractères.';return}
+  b.disabled=true;msg.style.color='var(--mute)';msg.textContent='Un instant…';
+  try{if(authMode==='in'){const r=await SBC.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error;await startCloud(r.data.user);toast('Connecté. Bienvenue !');return}
+    if(authMode==='up'){const r=await SBC.auth.signUp({email:em,password:pw,options:{emailRedirectTo:SITE}});if(r.error)throw r.error;
+      if(r.data.session){await startCloud(r.data.user);toast('Compte créé. Bienvenue sur Fincap !');return}
+      $('dlg').innerHTML=authHTML('in');$('au-e').value=em;const m2=$('au-msg');m2.style.color='var(--ok)';m2.textContent='Compte créé ! Ouvre l\'e-mail de confirmation (regarde les spams), clique le lien, puis reviens ici te connecter.';return}
+    if(authMode==='forgot'){const r=await SBC.auth.resetPasswordForEmail(em,{redirectTo:SITE});if(r.error)throw r.error;msg.style.color='var(--ok)';msg.textContent='E-mail envoyé. Clique le lien reçu pour choisir un nouveau mot de passe.';b.disabled=false;return}
+    if(authMode==='newpw'){const r=await SBC.auth.updateUser({password:pw});if(r.error)throw r.error;await startCloud(r.data.user);toast('Mot de passe changé');return}}
+  catch(err){msg.style.color='var(--bad)';msg.textContent=authErr(err);b.disabled=false}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&e.target.closest('#authf')){e.preventDefault();const b=document.querySelector('#authf [data-a=auth]');b&&b.click()}});
 
 try{if(!window.claude&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 load();
